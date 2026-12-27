@@ -10,20 +10,30 @@ function positionAstre() {
     const heure = d.getHours() + d.getMinutes() / 60;
     const jour = heure >= 6 && heure < 18;
     const avancee = jour ? (heure - 6) / 12 : ((heure + 6) % 24) / 12;
-    return {
-        jour,
-        x: 26 + 66 * avancee,
-        y: 64 - 44 * Math.sin(Math.PI * avancee),
-    };
+    return { jour, avancee, hauteur: Math.sin(Math.PI * avancee) };
 }
 
-export default function Ciel() {
-    const [{ jour, x, y }] = useState(positionAstre);
+/** `centre` : l'astre tourne autour d'un panneau placé au milieu de l'écran (connexion). */
+export default function Ciel({ centre = false }) {
+    const [{ jour, avancee, hauteur }] = useState(positionAstre);
+
+    let astre, reflet;
+    if (centre) {
+        const dx = 26 * avancee - 13;
+        const dy = 8 - 21 * hauteur;
+        astre = { left: `calc(50% + ${dx}rem)`, top: `calc(50% + ${dy}rem)` };
+        reflet = { left: `calc(50% - ${dx + 4}rem)`, top: `calc(50% + ${12 - dy / 2}rem)` };
+    } else {
+        const x = 26 + 66 * avancee;
+        const y = 64 - 44 * hauteur;
+        astre = { left: `${x}%`, top: `${y}%` };
+        reflet = { left: `${118 - x}%`, top: `${128 - y}%` };
+    }
 
     return (
         <div aria-hidden="true" className="ciel">
-            <div className="ciel-astre ciel-reflet" style={{ left: `${118 - x}%`, top: `${128 - y}%` }} />
-            <div className={`ciel-astre ${jour ? 'ciel-soleil' : 'ciel-lune'}`} style={{ left: `${x}%`, top: `${y}%` }} />
+            <div className="ciel-astre ciel-reflet" style={reflet} />
+            <div className={`ciel-astre ${jour ? 'ciel-soleil' : 'ciel-lune'}`} style={astre} />
         </div>
     );
 }
