@@ -54,12 +54,12 @@ export default function TaskForm({ onCree }) {
         }
     }
 
-    const champClass = "border border-border rounded-md px-3 py-2.5 text-sm w-full bg-white focus:outline-none focus:ring-2 focus:ring-progress/40 focus:border-progress";
+    const champClass = "border border-ink/25 rounded-md px-3 py-2.5 text-sm w-full bg-canvas/40 focus:outline-none focus:ring-2 focus:ring-progress/40 focus:border-progress";
     const labelClass = "text-sm font-medium text-ink block mb-1.5";
     const erreurClass = "text-xs text-danger mt-1";
 
     return (
-        <form onSubmit={soumettre} className="bg-white border border-border rounded-xl p-6 space-y-5">
+        <form onSubmit={soumettre} className="verre p-6 space-y-5">
             {erreurs.general && (
                 <p className="text-sm text-danger bg-danger-soft border border-danger/20 rounded-md px-3 py-2">
                     {erreurs.general[0]}

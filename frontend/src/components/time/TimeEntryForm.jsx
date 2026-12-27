@@ -56,7 +56,7 @@ export default function TimeEntryForm({ onEnregistre }) {
         }
     }
 
-    const champClass = "border border-border rounded-md px-3 py-2.5 text-sm w-full bg-white focus:outline-none focus:ring-2 focus:ring-progress/40 focus:border-progress";
+    const champClass = "border border-ink/25 rounded-md px-3 py-2.5 text-sm w-full bg-canvas/40 focus:outline-none focus:ring-2 focus:ring-progress/40 focus:border-progress";
     const labelClass = "text-sm font-medium text-ink block mb-1.5";
     const erreurClass = "text-xs text-danger mt-1";
 

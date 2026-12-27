@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Plus, Building2, FolderKanban, AlertCircle, UserCog } from 'lucide-react';
 import AppShell from '../components/layout/AppShell';
+import EnTete from '../components/layout/EnTete';
 import { useAuth } from '../context/AuthContext';
 import api from '../lib/api';
 
@@ -31,7 +32,7 @@ function FormulaireDepartement({ onCree }) {
                 value={nom}
                 onChange={(e) => setNom(e.target.value)}
                 placeholder="Nom du département"
-                className="border border-border rounded-md px-3 py-2 text-sm flex-1 bg-white focus:outline-none focus:ring-2 focus:ring-progress/40 focus:border-progress"
+                className="border border-ink/25 rounded-md px-3 py-2 text-sm flex-1 bg-canvas/40 focus:outline-none focus:ring-2 focus:ring-progress/40 focus:border-progress"
                 required
             />
             <button
@@ -71,10 +72,10 @@ function FormulaireProjet({ departements, onCree }) {
         }
     }
 
-    const champClass = "border border-border rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-progress/40 focus:border-progress";
+    const champClass = "border border-ink/25 rounded-md px-3 py-2 text-sm bg-canvas/40 focus:outline-none focus:ring-2 focus:ring-progress/40 focus:border-progress";
 
     return (
-        <form onSubmit={soumettre} className="bg-canvas border border-border rounded-md p-4 mb-4 space-y-3">
+        <form onSubmit={soumettre} className="bg-canvas/40 border border-ink/15 rounded-lg p-4 mb-4 space-y-3">
             {erreurs.general && <p className="text-xs text-danger">{erreurs.general[0]}</p>}
             <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -162,7 +163,7 @@ function LigneDepartement({ departement, utilisateurs, estAdmin, onResponsableCh
                         value={departement.responsable?.id || ''}
                         onChange={changer}
                         disabled={enCours}
-                        className="text-xs border border-border rounded px-2 py-1 bg-white flex-1 focus:outline-none focus:ring-2 focus:ring-progress/40"
+                        className="text-xs border border-ink/25 rounded px-2 py-1 bg-canvas/40 flex-1 focus:outline-none focus:ring-2 focus:ring-progress/40"
                     >
                         <option value="">Aucun responsable</option>
                         {utilisateurs.map((u) => (
@@ -217,18 +218,18 @@ export default function Organisation() {
 
     return (
         <AppShell>
-            <div className="max-w-4xl mx-auto py-10 px-8">
-                <h1 className="font-display text-3xl font-semibold text-ink mb-8">Organisation</h1>
+            <div className="max-w-5xl mx-auto p-6 md:p-10 space-y-6">
+                <EnTete titre="Organisation" />
 
                 {erreur && (
-                    <div className="flex items-center gap-2 text-sm text-danger bg-danger-soft border border-danger/20 rounded-md px-3 py-2 mb-6">
+                    <div className="flex items-center gap-2 text-sm text-danger bg-danger-soft border border-danger/20 rounded-md px-3 py-2">
                         <AlertCircle size={15} />
                         {erreur}
                     </div>
                 )}
 
                 <div className="grid md:grid-cols-2 gap-6">
-                    <div className="bg-white border border-border rounded-xl p-6">
+                    <div className="verre p-6">
                         <div className="flex items-center gap-2 mb-4">
                             <Building2 size={17} className="text-progress" />
                             <h2 className="text-sm font-semibold text-ink">Départements</h2>
@@ -243,7 +244,7 @@ export default function Organisation() {
                         {chargement ? (
                             <p className="text-sm text-muted py-4 text-center">Chargement...</p>
                         ) : (
-                            <div className="divide-y divide-border">
+                            <div className="divide-y divide-ink/15">
                                 {departements.map((d) => (
                                     <LigneDepartement
                                         key={d.id}
@@ -257,7 +258,7 @@ export default function Organisation() {
                         )}
                     </div>
 
-                    <div className="bg-white border border-border rounded-xl p-6">
+                    <div className="verre p-6">
                         <div className="flex items-center gap-2 mb-4">
                             <FolderKanban size={17} className="text-accent" />
                             <h2 className="text-sm font-semibold text-ink">Projets</h2>
@@ -274,7 +275,7 @@ export default function Organisation() {
                         {chargement ? (
                             <p className="text-sm text-muted py-4 text-center">Chargement...</p>
                         ) : (
-                            <div className="divide-y divide-border">
+                            <div className="divide-y divide-ink/15">
                                 {projects.map((p) => (
                                     <div key={p.id} className="flex items-center justify-between py-2.5">
                                         <div>

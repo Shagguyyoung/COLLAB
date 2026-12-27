@@ -9,12 +9,17 @@ use App\Http\Controllers\Api\DepartementController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\TaskAttachmentController;
+use App\Http\Controllers\Api\PointageController;
 
 
-Route::get('/dashboard', [DashboardController::class, 'index']);
 Route::post('/login', [AuthController::class, 'login']);
 
-Route::middleware('auth:sanctum')->group(function () {
+// Écran d'entrée : sans compte, protégé par sa propre clé
+Route::get('/pointage/ecran', [PointageController::class, 'ecran']);
+
+Route::middleware(['auth:sanctum', 'actif'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
 
@@ -46,5 +51,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/taches/{task}/fichiers', [TaskAttachmentController::class, 'store']);
     Route::delete('/taches/{task}/fichiers/{attachment}', [TaskAttachmentController::class, 'destroy']);
 
-    Route::patch('/users/{user}/actif', [UserController::class, 'toggleActif']);
+    Route::patch('/users/{user}/actif', [UserController::class, 'changerActif']);
+
+    Route::get('/pointage/aujourdhui', [PointageController::class, 'aujourdhui']);
+    Route::post('/pointage', [PointageController::class, 'store']);
+    Route::get('/pointage/ecran/cle', [PointageController::class, 'cleEcran']);
+    Route::get('/pointages', [PointageController::class, 'index']);
+    Route::get('/pointages/equipe', [PointageController::class, 'equipe']);
+    Route::put('/pointages/correction', [PointageController::class, 'corriger']);
 });

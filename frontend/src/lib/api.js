@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-// L'URL de ton backend Laravel (sans /api à la fin, on l'ajoute ici)
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+// L'URL de ton backend Laravel (sans /api à la fin, on l'ajoute ici).
+// Vide = même adresse que le front (voir .env.reseau).
+const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
 const api = axios.create({
     baseURL: `${BASE_URL}/api`,

@@ -48,12 +48,16 @@ class DashboardController extends Controller
 
             return [
                 'nom' => $dep->nom,
+                'total' => $total,
+                'terminees' => $termine,
                 'taux' => $total > 0 ? round(($termine / $total) * 100) : 0,
             ];
         })->values();
 
         return response()->json([
             'collaborateurs_actifs' => $collaborateursActifs,
+            'total_taches' => $totalTaches,
+            'taches_terminees' => $tachesTerminees,
             'taches_en_cours' => $tachesEnCours,
             'taches_en_retard' => $tachesEnRetard,
             'taux_completion' => $tauxCompletion,

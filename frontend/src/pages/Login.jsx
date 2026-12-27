@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Users, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [resterConnecte, setResterConnecte] = useState(false);
     const [erreur, setErreur] = useState(null);
     const [envoiEnCours, setEnvoiEnCours] = useState(false);
     const { login } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
 
     async function soumettre(e) {
         e.preventDefault();
@@ -17,10 +19,16 @@ export default function Login() {
         setEnvoiEnCours(true);
 
         try {
-            await login(email, password);
-            navigate('/taches');
+            await login(email, password, resterConnecte);
+            navigate(location.state?.retour || '/taches');
         } catch (err) {
-            setErreur('Email ou mot de passe incorrect.');
+            if (err.response?.status === 422) {
+                setErreur(err.response.data.errors?.email?.[0] || 'Email ou mot de passe incorrect.');
+            } else if (err.response) {
+                setErreur('Erreur du serveur. Réessaie dans un instant.');
+            } else {
+                setErreur('Serveur injoignable. Vérifie que Laravel est démarré.');
+            }
         } finally {
             setEnvoiEnCours(false);
         }
@@ -65,7 +73,7 @@ export default function Login() {
                     />
                 </div>
 
-                <div className="mb-6">
+                <div className="mb-4">
                     <label className="text-sm font-medium text-ink block mb-1.5">Mot de passe</label>
                     <input
                         type="password"
@@ -75,6 +83,15 @@ export default function Login() {
                         required
                     />
                 </div>
+
+                <label className="flex items-center gap-2 text-sm text-muted mb-6">
+                    <input
+                        type="checkbox"
+                        checked={resterConnecte}
+                        onChange={(e) => setResterConnecte(e.target.checked)}
+                    />
+                    Rester connecté sur cet appareil
+                </label>
 
                 <button
                     type="submit"

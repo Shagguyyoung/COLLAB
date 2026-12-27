@@ -8,6 +8,9 @@ import SuiviTemps from './pages/SuiviTemps';
 import Dashboard from './pages/Dashboard';
 import Organisation from './pages/Organisation';
 import Equipe from './pages/Equipe';
+import Pointage from './pages/Pointage';
+import Pointer from './pages/Pointer';
+import EcranPointage from './pages/EcranPointage';
 
 export default function App() {
     return (
@@ -15,6 +18,25 @@ export default function App() {
             <BrowserRouter>
                 <Routes>
                     <Route path="/login" element={<Login />} />
+                    <Route path="/ecran-pointage" element={<EcranPointage />} />
+
+                    <Route
+                        path="/pointage"
+                        element={
+                            <RouteProtegee>
+                                <Pointage />
+                            </RouteProtegee>
+                        }
+                    />
+
+                    <Route
+                        path="/pointer"
+                        element={
+                            <RouteProtegee revenirApresLogin>
+                                <Pointer />
+                            </RouteProtegee>
+                        }
+                    />
 
                     <Route
                         path="/taches"

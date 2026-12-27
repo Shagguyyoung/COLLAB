@@ -1,25 +1,18 @@
 import { useEffect, useState, useCallback } from 'react';
 import { AlertCircle, Clock3, Trash2 } from 'lucide-react';
 import api from '../../lib/api';
-
-function formatDuree(minutes) {
-    const heures = Math.floor(minutes / 60);
-    const reste = minutes % 60;
-    if (heures === 0) return `${reste} min`;
-    if (reste === 0) return `${heures} h`;
-    return `${heures} h ${reste} min`;
-}
+import { formatDuree } from '../../lib/format';
 
 function SquelettesSaisies() {
     return (
         <div className="space-y-2">
             {[...Array(3)].map((_, i) => (
-                <div key={i} className="flex items-center justify-between bg-white border border-border rounded-md px-4 py-3.5 animate-pulse">
+                <div key={i} className="flex items-center justify-between bg-ink/5 border border-ink/15 rounded-lg px-4 py-3.5 animate-pulse">
                     <div className="space-y-2">
-                        <div className="h-3.5 w-40 bg-canvas rounded" />
-                        <div className="h-2.5 w-28 bg-canvas rounded" />
+                        <div className="h-3.5 w-40 bg-ink/10 rounded" />
+                        <div className="h-2.5 w-28 bg-ink/10 rounded" />
                     </div>
-                    <div className="h-3.5 w-14 bg-canvas rounded" />
+                    <div className="h-3.5 w-14 bg-ink/10 rounded" />
                 </div>
             ))}
         </div>
@@ -91,7 +84,7 @@ export default function TimeEntryList({ rafraichir }) {
                     {saisies.map((s) => (
                         <div
                             key={s.id}
-                            className="group flex items-center justify-between bg-white border border-border rounded-md px-4 py-3 hover:shadow-sm transition-shadow"
+                            className="group flex items-center justify-between bg-ink/5 border border-ink/15 rounded-lg px-4 py-3 hover:bg-ink/10 transition-colors"
                         >
                             <div>
                                 <p className="font-medium text-sm text-ink">{s.task.titre}</p>

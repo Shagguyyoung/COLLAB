@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
+import EnTete from '../components/layout/EnTete';
 import TaskForm from '../components/tasks/TaskForm';
 
 export default function NouvelleTache() {
@@ -7,8 +8,8 @@ export default function NouvelleTache() {
 
     return (
         <AppShell>
-            <div className="max-w-lg mx-auto py-10 px-8">
-                <h1 className="font-display text-3xl font-semibold text-ink mb-8">Nouvelle tâche</h1>
+            <div className="max-w-xl mx-auto p-6 md:p-10 space-y-6">
+                <EnTete titre="Nouvelle tâche" />
                 <TaskForm onCree={() => navigate('/taches')} />
             </div>
         </AppShell>

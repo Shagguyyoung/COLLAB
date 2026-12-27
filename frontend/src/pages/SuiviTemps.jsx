@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import AppShell from '../components/layout/AppShell';
+import EnTete from '../components/layout/EnTete';
 import TimeEntryForm from '../components/time/TimeEntryForm';
 import TimeEntryList from '../components/time/TimeEntryList';
 
@@ -8,14 +9,16 @@ export default function SuiviTemps() {
 
     return (
         <AppShell>
-            <div className="max-w-3xl mx-auto py-10 px-8">
-                <h1 className="font-display text-3xl font-semibold text-ink mb-8">Suivi du temps</h1>
+            <div className="max-w-3xl mx-auto p-6 md:p-10 space-y-6">
+                <EnTete titre="Suivi du temps" />
 
-                <div className="bg-white border border-border rounded-xl p-6 mb-6">
+                <div className="verre p-6">
                     <TimeEntryForm onEnregistre={() => setRafraichir((n) => n + 1)} />
                 </div>
 
-                <TimeEntryList rafraichir={rafraichir} />
+                <section className="verre p-6">
+                    <TimeEntryList rafraichir={rafraichir} />
+                </section>
             </div>
         </AppShell>
     );

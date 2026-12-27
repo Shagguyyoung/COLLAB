@@ -20,10 +20,20 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            throw ValidationException::withMessages([
-                'email' => ["Identifiants incorrects."],
-            ]);
+        $message = 'Email ou mot de passe incorrect.';
+
+        // La condition n'est évaluée qu'avec le bon mot de passe : l'état
+        // d'un compte n'est donc pas révélé à quelqu'un qui tâtonne.
+        $connecte = Auth::attemptWhen($credentials, function ($user) use (&$message) {
+            if (! $user->actif) {
+                $message = 'Ton compte est désactivé. Contacte un administrateur.';
+            }
+
+            return $user->actif;
+        }, $request->boolean('remember'));
+
+        if (! $connecte) {
+            throw ValidationException::withMessages(['email' => [$message]]);
         }
 
         $request->session()->regenerate();

@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Users, AlertCircle, AlertTriangle } from 'lucide-react';
 import AppShell from '../components/layout/AppShell';
+import EnTete from '../components/layout/EnTete';
 import { useAuth } from '../context/AuthContext';
 import api from '../lib/api';
 
@@ -42,7 +43,7 @@ function FormulaireMembre({ onCree }) {
         }
     }
 
-    const champClass = "border border-border rounded-md px-3 py-2 text-sm w-full bg-white focus:outline-none focus:ring-2 focus:ring-progress/40 focus:border-progress";
+    const champClass = "border border-ink/25 rounded-md px-3 py-2 text-sm w-full bg-canvas/40 focus:outline-none focus:ring-2 focus:ring-progress/40 focus:border-progress";
 
     if (!ouvert) {
         return (
@@ -57,7 +58,7 @@ function FormulaireMembre({ onCree }) {
     }
 
     return (
-        <form onSubmit={soumettre} className="bg-canvas border border-border rounded-md p-4 mb-5 space-y-3">
+        <form onSubmit={soumettre} className="bg-canvas/40 border border-ink/15 rounded-lg p-4 mb-5 space-y-3">
             {erreurs.general && <p className="text-xs text-danger">{erreurs.general[0]}</p>}
 
             <div className="grid grid-cols-2 gap-3">
@@ -143,6 +144,7 @@ export default function Equipe() {
     const navigate = useNavigate();
 
     const [membres, setMembres] = useState([]);
+    const [inactifs, setInactifs] = useState([]);
     const [chargement, setChargement] = useState(true);
     const [erreur, setErreur] = useState(null);
 
@@ -150,14 +152,18 @@ export default function Equipe() {
         setChargement(true);
         setErreur(null);
         try {
-            const { data } = await api.get('/users');
-            setMembres(data.data);
+            const [actifs, desactives] = await Promise.all([
+                api.get('/users'),
+                estAdmin ? api.get('/users', { params: { inactifs: 1 } }) : null,
+            ]);
+            setMembres(actifs.data.data);
+            setInactifs(desactives?.data.data ?? []);
         } catch (err) {
             setErreur("Impossible de charger l'équipe.");
         } finally {
             setChargement(false);
         }
-    }, []);
+    }, [estAdmin]);
 
     useEffect(() => {
         charger();
@@ -167,83 +173,118 @@ export default function Equipe() {
         navigate(`/taches?assigne=${membreId}`);
     }
 
-    async function toggleActif(membreId) {
-    setMembres((prev) => prev.filter((m) => m.id !== membreId));
-    try {
-        await api.patch(`/users/${membreId}/actif`);
-    } catch (err) {
-        setErreur('La désactivation a échoué.');
-        charger();
+    async function changerActif(membre, actif) {
+        const retirer = (liste) => liste.filter((m) => m.id !== membre.id);
+        const ajouter = (liste) => [...retirer(liste), membre].sort((a, b) => a.name.localeCompare(b.name));
+
+        setErreur(null);
+        setMembres(actif ? ajouter : retirer);
+        setInactifs(actif ? retirer : ajouter);
+        try {
+            await api.patch(`/users/${membre.id}/actif`, { actif });
+        } catch {
+            await charger();
+            setErreur(actif ? 'La réactivation a échoué.' : 'La désactivation a échoué.');
+        }
     }
-}
 
     return (
         <AppShell>
-            <div className="max-w-3xl mx-auto py-10 px-8">
-                <h1 className="font-display text-3xl font-semibold text-ink mb-8">Équipe</h1>
+            <div className="max-w-3xl mx-auto p-6 md:p-10 space-y-6">
+                <EnTete titre="Équipe" />
 
                 {erreur && (
-                    <div className="flex items-center gap-2 text-sm text-danger bg-danger-soft border border-danger/20 rounded-md px-3 py-2 mb-5">
+                    <div className="flex items-center gap-2 text-sm text-danger bg-danger-soft border border-danger/20 rounded-md px-3 py-2">
                         <AlertCircle size={15} />
                         {erreur}
                     </div>
                 )}
 
-                {estAdmin && (
-                    <FormulaireMembre onCree={(m) => setMembres((prev) => [...prev, m].sort((a, b) => a.name.localeCompare(b.name)))} />
-                )}
+                <section className="verre p-6">
+                    {estAdmin && (
+                        <FormulaireMembre onCree={(m) => setMembres((prev) => [...prev, m].sort((a, b) => a.name.localeCompare(b.name)))} />
+                    )}
 
-                {chargement ? (
-                    <p className="text-sm text-muted py-10 text-center">Chargement...</p>
-                ) : membres.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-16 text-center">
-                        <div className="w-12 h-12 rounded-full bg-progress-soft flex items-center justify-center mb-3">
-                            <Users size={20} className="text-progress" />
+                    {chargement ? (
+                        <p className="text-sm text-muted py-10 text-center">Chargement...</p>
+                    ) : membres.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center py-16 text-center">
+                            <div className="w-12 h-12 rounded-full bg-progress-soft flex items-center justify-center mb-3">
+                                <Users size={20} className="text-progress" />
+                            </div>
+                            <p className="text-sm font-medium text-ink">Aucun membre pour l'instant</p>
                         </div>
-                        <p className="text-sm font-medium text-ink">Aucun membre pour l'instant</p>
-                    </div>
-                ) : (
-                    <div className="space-y-2">
-                        {membres.map((m) => (
-                            <button
-                                key={m.id}
-                                onClick={() => voirTaches(m.id)}
-                                className="w-full flex items-center justify-between bg-white border border-border rounded-md px-4 py-3 hover:shadow-sm transition-shadow text-left"
-                            >
-                                <div className="flex items-center gap-3">
-                                    <div className="w-9 h-9 rounded-full bg-progress-soft text-progress flex items-center justify-center text-xs font-semibold shrink-0">
-                                        {initiales(m.name)}
+                    ) : (
+                        <div className="space-y-2">
+                            {membres.map((m) => (
+                                <button
+                                    key={m.id}
+                                    onClick={() => voirTaches(m.id)}
+                                    className="w-full flex items-center justify-between bg-ink/5 border border-ink/15 rounded-lg px-4 py-3 hover:bg-ink/10 transition-colors text-left"
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-9 h-9 rounded-full bg-progress-soft text-progress flex items-center justify-center text-xs font-semibold shrink-0">
+                                            {initiales(m.name)}
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-medium text-ink">{m.name}</p>
+                                            <p className="text-xs text-muted">
+                                                {m.departement} · <span className="capitalize">{m.role}</span>
+                                            </p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p className="text-sm font-medium text-ink">{m.name}</p>
+
+                                    <div className="flex items-center gap-3 shrink-0">
+                                        {estAdmin && m.id !== user.id && (
+                                            <button
+                                                    onClick={(e) => { e.stopPropagation(); changerActif(m, false); }}
+                                                                className="text-xs text-danger hover:underline"
+                                            >
+                                                    Désactiver
+                                            </button>
+                                                )}
+                                                {m.taches_en_retard > 0 && (
+                                            <span className="flex items-center gap-1 text-xs font-medium px-2 py-1 rounded bg-danger-soft text-danger">
+                                                <AlertTriangle size={12} />
+                                                {m.taches_en_retard}
+                                            </span>
+                                        )}
+                                        <span className="text-xs font-mono text-muted">
+                                            {m.taches_actives} tâche{m.taches_actives > 1 ? 's' : ''} active{m.taches_actives > 1 ? 's' : ''}
+                                        </span>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                </section>
+
+                {!chargement && inactifs.length > 0 && (
+                    <section className="verre p-6">
+                        <h2 className="text-sm font-semibold text-ink mb-3">Comptes désactivés ({inactifs.length})</h2>
+                        <div className="space-y-2">
+                            {inactifs.map((m) => (
+                                <div
+                                    key={m.id}
+                                    className="flex items-center justify-between gap-4 bg-ink/5 border border-ink/15 rounded-lg px-4 py-3"
+                                >
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-medium text-muted truncate">{m.name}</p>
                                         <p className="text-xs text-muted">
                                             {m.departement} · <span className="capitalize">{m.role}</span>
                                         </p>
                                     </div>
+                                    <button
+                                        onClick={() => changerActif(m, true)}
+                                        className="text-xs text-progress hover:underline shrink-0"
+                                    >
+                                        Réactiver
+                                    </button>
                                 </div>
-
-                                <div className="flex items-center gap-3 shrink-0">
-                                    {estAdmin && (
-                                        <button
-                                                onClick={(e) => { e.stopPropagation(); toggleActif(m.id); }}
-                                                            className="text-xs text-danger hover:underline"
-                                        >
-                                                Désactiver
-                                        </button>
-                                            )}
-                                            {m.taches_en_retard > 0 && (
-                                        <span className="flex items-center gap-1 text-xs font-medium px-2 py-1 rounded bg-danger-soft text-danger">
-                                            <AlertTriangle size={12} />
-                                            {m.taches_en_retard}
-                                        </span>
-                                    )}
-                                    <span className="text-xs font-mono text-muted">
-                                        {m.taches_actives} tâche{m.taches_actives > 1 ? 's' : ''} active{m.taches_actives > 1 ? 's' : ''}
-                                    </span>
-                                </div>
-                            </button>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    </section>
                 )}
             </div>
         </AppShell>

@@ -23,12 +23,12 @@ function SquelettesTaches() {
     return (
         <div className="space-y-2">
             {[...Array(4)].map((_, i) => (
-                <div key={i} className="flex items-center justify-between bg-white border border-border rounded-md pl-4 pr-3 py-3.5 animate-pulse">
+                <div key={i} className="flex items-center justify-between bg-ink/5 border border-ink/15 rounded-lg pl-4 pr-3 py-3.5 animate-pulse">
                     <div className="space-y-2">
-                        <div className="h-3.5 w-48 bg-canvas rounded" />
-                        <div className="h-2.5 w-32 bg-canvas rounded" />
+                        <div className="h-3.5 w-48 bg-ink/10 rounded" />
+                        <div className="h-2.5 w-32 bg-ink/10 rounded" />
                     </div>
-                    <div className="h-7 w-24 bg-canvas rounded" />
+                    <div className="h-7 w-24 bg-ink/10 rounded" />
                 </div>
             ))}
         </div>
@@ -117,13 +117,13 @@ export default function TaskList() {
                         value={recherche}
                         onChange={(e) => setRecherche(e.target.value)}
                         placeholder="Rechercher une tâche..."
-                        className="border border-border rounded-md pl-9 pr-3 py-2 text-sm w-full bg-white focus:outline-none focus:ring-2 focus:ring-progress/40 focus:border-progress"
+                        className="border border-ink/25 rounded-md pl-9 pr-3 py-2 text-sm w-full bg-canvas/40 focus:outline-none focus:ring-2 focus:ring-progress/40 focus:border-progress"
                     />
                 </div>
                 <select
                     value={statut}
                     onChange={(e) => setStatut(e.target.value)}
-                    className="border border-border rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-progress/40"
+                    className="border border-ink/25 rounded-md px-3 py-2 text-sm bg-canvas/40 focus:outline-none focus:ring-2 focus:ring-progress/40"
                 >
                     <option value="tous">Tous les statuts</option>
                     {STATUTS.map((s) => (
@@ -162,7 +162,7 @@ export default function TaskList() {
                         return (
                             <div
     key={tache.id}
-    className={`bg-white border border-border rounded-md ${p.classe}`}
+    className={`bg-ink/5 border border-ink/15 rounded-lg ${p.classe}`}
 >
     <div
         className="flex items-center justify-between pl-4 pr-3 py-3 cursor-pointer"
@@ -192,7 +192,7 @@ export default function TaskList() {
                 <select
                     value={tache.assignee.id}
                     onChange={(e) => reassigner(tache.id, e.target.value)}
-                    className="text-xs border border-border rounded px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-progress/40 max-w-[110px]"
+                    className="text-xs border border-ink/25 rounded px-2 py-1.5 bg-canvas/40 focus:outline-none focus:ring-2 focus:ring-progress/40 max-w-[110px]"
                 >
                     {membres.map((m) => (
                         <option key={m.id} value={m.id}>{m.name}</option>
@@ -205,7 +205,7 @@ export default function TaskList() {
             <select
                 value={tache.statut}
                 onChange={(e) => changerStatut(tache.id, e.target.value)}
-                className="text-xs border border-border rounded px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-progress/40"
+                className="text-xs border border-ink/25 rounded px-2 py-1.5 bg-canvas/40 focus:outline-none focus:ring-2 focus:ring-progress/40"
             >
                 {STATUTS.map((s) => (
                     <option key={s.value} value={s.value}>{s.label}</option>
@@ -215,7 +215,7 @@ export default function TaskList() {
     </div>
 
     {tacheOuverte === tache.id && (
-        <div className="px-4 pb-3 pt-1 border-t border-border">
+        <div className="px-4 pb-3 pt-1 border-t border-ink/15">
             <TaskAttachments taskId={tache.id} />
         </div>
     )}

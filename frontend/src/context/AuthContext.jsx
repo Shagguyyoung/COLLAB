@@ -12,16 +12,28 @@ export function AuthProvider({ children }) {
             .then(({ data }) => setUser(data.user))
             .catch(() => setUser(null))
             .finally(() => setChargement(false));
+
+        // Session expirée ou compte désactivé : retour à la page de connexion
+        const intercepteur = api.interceptors.response.use(undefined, (err) => {
+            if (err.response?.status === 401) setUser(null);
+            return Promise.reject(err);
+        });
+        return () => api.interceptors.response.eject(intercepteur);
     }, []);
 
-    async function login(email, password) {
+    async function login(email, password, remember = false) {
         await initCsrf();
-        const { data } = await api.post('/login', { email, password });
+        const { data } = await api.post('/login', { email, password, remember });
         setUser(data.user);
     }
 
     async function logout() {
-        await api.post('/logout');
+        try {
+            await api.post('/logout');
+        } catch (err) {
+            // 401 : la session est déjà fermée côté serveur
+            if (err.response?.status !== 401) throw err;
+        }
         setUser(null);
     }
 

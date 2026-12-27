@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { LayoutDashboard, ListTodo, Clock, Building2, Users, LogOut } from 'lucide-react';
+import Ciel from './Ciel';
+import { LayoutDashboard, ListTodo, Clock, Building2, Users, LogOut, QrCode } from 'lucide-react';
 
 function initiales(nom) {
     return nom
@@ -15,6 +16,7 @@ const NAV = [
     { to: '/', label: 'Tableau de bord', icon: LayoutDashboard },
     { to: '/taches', label: 'Tâches', icon: ListTodo },
     { to: '/temps', label: 'Suivi du temps', icon: Clock },
+    { to: '/pointage', label: 'Pointage', icon: QrCode },
     { to: '/equipe', label: 'Équipe', icon: Users },
     { to: '/organisation', label: 'Organisation', icon: Building2 },
 
@@ -27,8 +29,9 @@ export default function AppShell({ children }) {
 
 
     return (
-        <div className="min-h-screen flex bg-canvas">
-            <aside className="w-60 shrink-0 border-r border-border bg-white flex flex-col">
+        <div className="min-h-screen flex isolate">
+            <Ciel />
+            <aside className="verre w-60 shrink-0 flex flex-col">
                 <div className="px-5 py-6">
                     <p className="text-xs font-mono uppercase tracking-widest text-muted">Suivi</p>
                     <p className="font-display text-xl font-semibold text-ink">Collaborateur</p>
@@ -44,7 +47,7 @@ export default function AppShell({ children }) {
                                 className={`flex items-center gap-2.5 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
                                     actif
                                         ? 'bg-progress-soft text-progress'
-                                        : 'text-muted hover:bg-canvas hover:text-ink'
+                                        : 'text-muted hover:bg-ink/10 hover:text-ink'
                                 }`}
                             >
                                 <Icon size={17} strokeWidth={2} />
@@ -55,7 +58,7 @@ export default function AppShell({ children }) {
                 </nav>
 
                 {user && (
-                    <div className="p-3 border-t border-border">
+                    <div className="p-3 border-t border-ink/15">
                         <div className="flex items-center gap-3 px-2 py-2">
                             <div className="w-8 h-8 rounded-full bg-accent-soft text-accent flex items-center justify-center text-xs font-semibold shrink-0">
                                 {initiales(user.name)}

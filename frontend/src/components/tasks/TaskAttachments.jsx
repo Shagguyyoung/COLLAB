@@ -86,10 +86,10 @@ export default function TaskAttachments({ taskId }) {
                     {fichiers.map((f) => (
                         <div
                             key={f.id}
-                            className="group flex items-center justify-between bg-canvas border border-border rounded-md px-3 py-2"
+                            className="group flex items-center justify-between bg-canvas/40 border border-ink/15 rounded-lg px-3 py-2"
                         >
-                            
-                        c      <a  href={f.url}
+                            <a
+                                href={f.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-2 min-w-0 text-xs text-ink hover:text-progress transition-colors"

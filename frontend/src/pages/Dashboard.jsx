@@ -1,98 +1,74 @@
-import { useEffect, useState } from 'react';
-import { Users, ListChecks, AlertTriangle, TrendingUp } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { AlertTriangle, ListChecks, Users } from 'lucide-react';
 import AppShell from '../components/layout/AppShell';
+import Reservoir from '../components/dashboard/Reservoir';
+import TubesDepartements from '../components/dashboard/TubesDepartements';
+import { useCompteur } from '../components/dashboard/mouvement';
 import api from '../lib/api';
 
-function CarteIndicateur({ icon: Icon, label, valeur, couleur }) {
-    return (
-        <div className="bg-white border border-border rounded-xl p-5">
-            <div className={`w-9 h-9 rounded-lg flex items-center justify-center mb-3 ${couleur.fond}`}>
-                <Icon size={17} className={couleur.texte} />
-            </div>
-            <p className="text-xs text-muted mb-1">{label}</p>
-            <p className="font-display text-2xl font-semibold text-ink">{valeur}</p>
-        </div>
-    );
-}
+function Indicateur({ icon: Icon, label, valeur, alerte = false }) {
+    const affiche = useCompteur(valeur);
 
-function SquelettesDashboard() {
     return (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            {[...Array(4)].map((_, i) => (
-                <div key={i} className="bg-white border border-border rounded-xl p-5 animate-pulse">
-                    <div className="w-9 h-9 rounded-lg bg-canvas mb-3" />
-                    <div className="h-2.5 w-20 bg-canvas rounded mb-2" />
-                    <div className="h-6 w-12 bg-canvas rounded" />
-                </div>
-            ))}
+        <div className="flex-1 flex items-center justify-between gap-4 px-6 py-5">
+            <dt className="flex items-center gap-3 text-ink">
+                <Icon size={18} className={alerte ? 'text-danger' : 'text-ink/70'} aria-hidden="true" />
+                {label}
+            </dt>
+            <dd className="font-display text-4xl font-semibold text-ink tabular-nums">
+                {valeur == null ? '–' : affiche}
+            </dd>
         </div>
     );
 }
 
 export default function Dashboard() {
     const [stats, setStats] = useState(null);
-    const [chargement, setChargement] = useState(true);
+    const [erreur, setErreur] = useState(false);
 
-    useEffect(() => {
+    const charger = useCallback(() => {
         api.get('/dashboard')
-            .then(({ data }) => setStats(data))
-            .finally(() => setChargement(false));
+            .then(({ data }) => {
+                setStats(data);
+                setErreur(false);
+            })
+            .catch(() => setErreur(true));
     }, []);
+
+    useEffect(charger, [charger]);
 
     return (
         <AppShell>
-            <div className="max-w-4xl mx-auto py-10 px-8">
-                <h1 className="font-display text-3xl font-semibold text-ink mb-8">Tableau de bord</h1>
-
-                {chargement ? (
-                    <SquelettesDashboard />
-                ) : (
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                        <CarteIndicateur
-                            icon={Users}
-                            label="Collaborateurs actifs"
-                            valeur={stats.collaborateurs_actifs}
-                            couleur={{ fond: 'bg-progress-soft', texte: 'text-progress' }}
-                        />
-                        <CarteIndicateur
-                            icon={ListChecks}
-                            label="Tâches en cours"
-                            valeur={stats.taches_en_cours}
-                            couleur={{ fond: 'bg-accent-soft', texte: 'text-accent' }}
-                        />
-                        <CarteIndicateur
-                            icon={AlertTriangle}
-                            label="Tâches en retard"
-                            valeur={stats.taches_en_retard}
-                            couleur={{ fond: 'bg-danger-soft', texte: 'text-danger' }}
-                        />
-                        <CarteIndicateur
-                            icon={TrendingUp}
-                            label="Taux de complétion"
-                            valeur={`${stats.taux_completion}%`}
-                            couleur={{ fond: 'bg-progress-soft', texte: 'text-progress' }}
-                        />
+            <div className="max-w-5xl mx-auto p-6 md:p-10 space-y-6">
+                {erreur && (
+                    <div role="alert" className="verre flex items-center justify-between gap-4 px-6 py-4 text-ink">
+                        <p>Les chiffres n'ont pas pu être chargés.</p>
+                        <button onClick={charger} className="font-medium text-accent hover:underline shrink-0">
+                            Réessayer
+                        </button>
                     </div>
                 )}
 
-                {!chargement && stats.charge_par_departement.length > 0 && (
-                    <div className="bg-white border border-border rounded-xl p-6">
-                        <p className="text-sm font-medium text-ink mb-4">Taux de complétion par département</p>
-                        <div className="space-y-3">
-                            {stats.charge_par_departement.map((dep) => (
-                                <div key={dep.nom} className="flex items-center gap-3">
-                                    <span className="text-sm text-muted w-32 shrink-0 truncate">{dep.nom}</span>
-                                    <div className="flex-1 h-2 rounded-full bg-canvas overflow-hidden">
-                                        <div
-                                            className="h-full bg-progress rounded-full transition-all"
-                                            style={{ width: `${dep.taux}%` }}
-                                        />
-                                    </div>
-                                    <span className="font-mono text-xs text-muted w-10 text-right">{dep.taux}%</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                <div className="grid lg:grid-cols-[1.7fr_1fr] gap-6">
+                    <Reservoir
+                        taux={stats?.taux_completion}
+                        terminees={stats?.taches_terminees}
+                        total={stats?.total_taches}
+                    />
+                    <dl className="verre flex flex-col divide-y divide-ink/15">
+                        <Indicateur
+                            icon={AlertTriangle}
+                            label="Tâches en retard"
+                            valeur={stats?.taches_en_retard}
+                            alerte={stats?.taches_en_retard > 0}
+                        />
+                        <Indicateur icon={ListChecks} label="Tâches en cours" valeur={stats?.taches_en_cours} />
+                        <Indicateur icon={Users} label="Collaborateurs actifs" valeur={stats?.collaborateurs_actifs} />
+                    </dl>
+                </div>
+
+                {stats?.charge_par_departement.length > 0 && (
+                    <TubesDepartements departements={stats.charge_par_departement} />
                 )}
             </div>
         </AppShell>

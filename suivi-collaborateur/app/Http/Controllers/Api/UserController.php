@@ -13,8 +13,9 @@ class UserController extends Controller
     /**
      * Liste des membres visibles selon le rôle, avec leurs
      * statistiques de tâches (actives, en retard).
+     * Avec ?inactifs=1, l'admin obtient les comptes désactivés.
      */
-    public function index()
+    public function index(Request $request)
     {
         $auth = Auth::user();
         abort_unless(
@@ -23,7 +24,10 @@ class UserController extends Controller
             'Accès non autorisé.'
         );
 
-        $query = User::with('departement:id,nom')->where('actif', true);
+        $inactifs = $request->boolean('inactifs');
+        abort_if($inactifs && ! $auth->can('taches.voir_toutes'), 403, 'Réservé aux administrateurs.');
+
+        $query = User::with('departement:id,nom')->where('actif', ! $inactifs);
 
         if (! $auth->can('taches.voir_toutes')) {
             $query->where('departement_id', $auth->departement_id);
@@ -82,13 +86,25 @@ class UserController extends Controller
         ], 201);
     }
 
-    public function toggleActif(Request $request, User $user)
-{
-    abort_unless(Auth::user()->can('taches.voir_toutes'), 403, 'Réservé aux administrateurs.');
+    /**
+     * Active ou désactive un compte. L'état voulu est explicite, pour
+     * qu'un double envoi ne produise pas l'effet inverse.
+     */
+    public function changerActif(Request $request, User $user)
+    {
+        abort_unless(Auth::user()->can('taches.voir_toutes'), 403, 'Réservé aux administrateurs.');
 
-    $user->update(['actif' => ! $user->actif]);
+        $valide = $request->validate(['actif' => 'required|boolean']);
 
-    return response()->json(['actif' => $user->actif]);
-}
+        abort_if(
+            ! $valide['actif'] && $user->is(Auth::user()),
+            422,
+            'Tu ne peux pas désactiver ton propre compte.'
+        );
+
+        $user->update($valide);
+
+        return response()->json(['actif' => $user->actif]);
+    }
 
 }
